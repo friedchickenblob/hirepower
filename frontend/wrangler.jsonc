@@ -22,8 +22,8 @@
   "r2_buckets": [{ "binding": "RESUMES", "bucket_name": "hirepower-resumes" }],
   // Secrets (set with `wrangler secret put`): JWT_SECRET, LINKEDIN_CLIENT_SECRET
   "vars": {
-    "GOOGLE_CLIENT_ID": "",
-    "LINKEDIN_CLIENT_ID": ""
+    "GOOGLE_CLIENT_ID": "25366924264-r2flfr4l0rbk2p7lffhacullv8s55o1n.apps.googleusercontent.com",
+    "LINKEDIN_CLIENT_ID": "86uveqb3spk6uf"
   },
   "routes": [{ "pattern": "hirepower.jordanckwan.dev", "custom_domain": true }],
   "observability": { "enabled": true }

@@ -878,6 +878,18 @@ function App({ auth, user, onLogout }) {
             setNotice(`Could not update application: ${error.message}`);
         }
     }
+    async function deleteApplication(application) {
+        if (!window.confirm(`Delete your application for ${application.position} at ${application.company}? This cannot be undone.`)) return;
+        const previous = applications;
+        setApplications(applications.filter((item) => item.id !== application.id));
+        try {
+            await apiRequest(`/api/applications/${application.id}/`, auth.access, { method: "DELETE" });
+            setNotice("Application deleted.");
+        } catch (error) {
+            setApplications(previous);
+            setNotice(`Could not delete application: ${error.message}`);
+        }
+    }
     async function updateTextResume(id, patch) {
         const previous = resumes;
         setResumes(resumes.map((r) => (r.id === id ? { ...r, ...patch } : r)));
@@ -1399,6 +1411,7 @@ function App({ auth, user, onLogout }) {
                                             apps={applications.filter((a) => a.status === stage)}
                                             onStatusChange={(id, status) => updateApplication(id, { status })}
                                             onFollowUpChange={(id, followUp) => updateApplication(id, { followUp: followUp || null })}
+                                            onDelete={deleteApplication}
                                         />
                                     ))}
                                 </div>
@@ -1948,7 +1961,7 @@ function App({ auth, user, onLogout }) {
         </div>
     );
 }
-function BoardColumn({ stage, apps, onStatusChange, onFollowUpChange }) {
+function BoardColumn({ stage, apps, onStatusChange, onFollowUpChange, onDelete }) {
     const { setNodeRef, isOver } = useDroppable({ id: `col-${stage}` });
     return (
         <section className={`board-column ${isOver ? "is-drop-target" : ""}`} ref={setNodeRef}>
@@ -1959,7 +1972,13 @@ function BoardColumn({ stage, apps, onStatusChange, onFollowUpChange }) {
             </h2>
             <SortableContext items={apps.map((a) => a.id)} strategy={verticalListSortingStrategy}>
                 {apps.map((a) => (
-                    <ApplicationCard key={a.id} application={a} onStatusChange={onStatusChange} onFollowUpChange={onFollowUpChange} />
+                    <ApplicationCard
+                        key={a.id}
+                        application={a}
+                        onStatusChange={onStatusChange}
+                        onFollowUpChange={onFollowUpChange}
+                        onDelete={onDelete}
+                    />
                 ))}
             </SortableContext>
             {!apps.length && <p className="column-empty">No applications here yet.</p>}
@@ -1978,7 +1997,7 @@ function BoardColumn({ stage, apps, onStatusChange, onFollowUpChange }) {
     );
 }
 
-function ApplicationCard({ application, onStatusChange, onFollowUpChange }) {
+function ApplicationCard({ application, onStatusChange, onFollowUpChange, onDelete }) {
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: application.id });
     const style = {
         transform: CSS.Transform.toString(transform),
@@ -1987,6 +2006,15 @@ function ApplicationCard({ application, onStatusChange, onFollowUpChange }) {
     };
     return (
         <article className="application-card" ref={setNodeRef} style={style}>
+            <button
+                className="application-card-delete"
+                type="button"
+                aria-label={`Delete application for ${application.position} at ${application.company}`}
+                title="Delete application"
+                onClick={() => onDelete(application)}
+            >
+                <Trash2 size={15} />
+            </button>
             <div
                 className="application-card-handle"
                 aria-label={`Drag to move ${application.position} at ${application.company}`}

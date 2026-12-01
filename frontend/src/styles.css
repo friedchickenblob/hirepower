@@ -902,6 +902,34 @@ footer {
     display: flex;
     align-items: center;
     gap: 6px;
+    padding-right: 28px;
+}
+.application-card {
+    position: relative;
+}
+.application-card-delete {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: #9e2f45;
+    cursor: pointer;
+}
+.application-card-delete:hover {
+    background: #fbe4ea;
+    border-color: #e7b3c1;
+}
+.application-card-delete:focus-visible {
+    outline: 3px solid #883853;
+    outline-offset: 2px;
 }
 .drag-icon {
     color: #c98ea0;
