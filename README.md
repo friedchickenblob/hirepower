@@ -2,6 +2,28 @@
 
 HirePower is a full-stack job application tracker for CS-related jobs. The frontend is a React/Tailwind app with a TikTok/Instagram-inspired scrollable job feed, saved/tracked applications, a structured resume editor, onboarding preferences, and light/dark green/cream/yellow theming. The backend is a Django REST API managed with [`uv`](https://docs.astral.sh/uv/).
 
+## Cloudflare deployment (live: https://hirepower.jordanckwan.dev)
+
+Production runs entirely on Cloudflare's free tier as one Worker named `hirepower`, configured in `frontend/wrangler.jsonc`:
+
+- **Frontend:** the Vite build in `frontend/dist`, served as static assets. Client-side routes fall back to `index.html`, and security headers come from `frontend/public/_headers`.
+- **API:** `frontend/worker/` is a JavaScript port of the Django API. It keeps the same `/api/...` routes and response shapes.
+- **Data:** stored in the D1 database `hirepower`. The schema lives in `frontend/migrations/`.
+- **Resume uploads:** stored in the R2 bucket `hirepower-resumes`.
+
+```bash
+cd frontend
+npm install
+npm run worker   # build, then run the Worker locally with local D1/R2 (needs JWT_SECRET in frontend/.dev.vars)
+npm run deploy   # build, apply D1 migrations remotely, deploy
+```
+
+To change the database, add a new numbered `.sql` file to `frontend/migrations/` instead of editing `0001_initial.sql`.
+
+Secrets are set with `npx wrangler secret put <NAME>`. `JWT_SECRET` is required, and `LINKEDIN_CLIENT_SECRET` is only needed for LinkedIn sign-in. To enable Google or LinkedIn sign-in, set `GOOGLE_CLIENT_ID` / `LINKEDIN_CLIENT_ID` under `vars` in `wrangler.jsonc`, and set `VITE_GOOGLE_CLIENT_ID` / `VITE_LINKEDIN_CLIENT_ID` in `frontend/.env.production`. Then add `https://hirepower.jordanckwan.dev` as an allowed origin and redirect URI in each provider's console.
+
+The Django backend and Docker setup below still work for local development, but they aren't used in production.
+
 ## Project layout
 
 ```text

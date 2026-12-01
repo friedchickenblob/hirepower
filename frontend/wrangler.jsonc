@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hirepower",
+  "account_id": "8773117ab3c7b859976747fa94e7abab",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Serve index.html for client-side routes, but let the Worker handle the API.
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hirepower",
+      "database_id": "80ffdc6e-02a5-4987-87ff-7e9e6365e9c1",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "RESUMES", "bucket_name": "hirepower-resumes" }],
+  // Secrets (set with `wrangler secret put`): JWT_SECRET, LINKEDIN_CLIENT_SECRET
+  "vars": {
+    "GOOGLE_CLIENT_ID": "",
+    "LINKEDIN_CLIENT_ID": ""
+  },
+  "routes": [{ "pattern": "hirepower.jordanckwan.dev", "custom_domain": true }],
+  "observability": { "enabled": true }
+}
